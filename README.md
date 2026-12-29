@@ -87,6 +87,18 @@ pnpm check
 
 The `Page` code is JavaScript with JSDoc types, and the rest is TypeScript. The build compiles both to `dist`, with type declarations.
 
+## Release a new version
+
+Commit your changes on `main`, then run the command with the part of the version to increase:
+
+```sh
+pnpm release patch # Or minor, or major.
+```
+
+The command stops if you have uncommitted changes, if `origin/main` has commits that you don't have, or if `pnpm check` fails. Otherwise, it updates the version in `package.json`, commits the change, adds a tag such as `v0.1.1`, and pushes the commit and the tag to GitHub.
+
+Projects that pin a version keep it until you change the tag in their `package.json`.
+
 ## License
 
 [MIT](LICENSE)

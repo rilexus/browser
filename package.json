@@ -29,7 +29,8 @@
     "test": "pnpm run build && vitest run",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "check": "pnpm lint && pnpm typecheck && pnpm test"
+    "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "release": "node scripts/release.js"
   },
   "peerDependencies": {
     "zod": "^4.0.0"
