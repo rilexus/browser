@@ -35,6 +35,14 @@ export async function openBrowser({
   return new Browser({ userDataDir: profileDir }).connect();
 }
 
+/**
+ * Like `openBrowser()`, but starts Chrome without a window. If a Chrome already runs with
+ * `profileDir`, this connects to it even if it has a window, so use a separate profile.
+ */
+export function openHeadlessBrowser({ args = [], ...options }: LaunchOptions): Promise<Browser> {
+  return openBrowser({ ...options, args: ["--headless=new", ...args] });
+}
+
 /** Starts Chrome and waits until it writes its DevTools address. Chrome outlives this process. */
 async function launchChrome(
   executablePath: string,

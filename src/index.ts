@@ -22,7 +22,7 @@ export {
   snapshotOf,
 } from "./flow/snapshot.js";
 export { waitForValue } from "./flow/waitForValue.js";
-export { type LaunchOptions, openBrowser } from "./launcher.js";
+export { type LaunchOptions, openBrowser, openHeadlessBrowser } from "./launcher.js";
 export { clickAndVerify, VerifyError } from "./locate/click.js";
 export {
   type Candidate,

@@ -16,6 +16,7 @@ import {
   FlowError,
   locate,
   openBrowser,
+  openHeadlessBrowser,
   type Page,
   type PageRules,
   saveFailureReports,
@@ -31,7 +32,6 @@ let dir: string;
 let browser: Browser;
 let page: Page;
 
-const headless = { args: ["--headless=new"] };
 /** Runs the skill's probe from the package's root, against the built package. */
 async function probe(...args: string[]): Promise<string> {
   const script = ".claude/skills/repair-lookup/scripts/probe.mjs";
@@ -51,7 +51,7 @@ beforeAll(async () => {
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   dir = await mkdtemp(join(tmpdir(), "browser-test-"));
-  browser = await openBrowser({ profileDir: join(dir, "profile"), ...headless });
+  browser = await openHeadlessBrowser({ profileDir: join(dir, "profile") });
   page = await browser.newTab();
   vi.spyOn(console, "error").mockImplementation(() => {});
 }, 30_000);
@@ -210,8 +210,13 @@ describe("download", () => {
 });
 
 describe("openBrowser", () => {
+  it("starts Chrome without a window", async () => {
+    const version = await browser.connection?.send("Browser.getVersion");
+    expect(version?.userAgent).toContain("HeadlessChrome");
+  });
+
   it("connects again to the Chrome that's already running", async () => {
-    const second = await openBrowser({ profileDir: join(dir, "profile"), ...headless });
+    const second = await openBrowser({ profileDir: join(dir, "profile") });
     const version = (b: Browser) => b.connection?.send("SystemInfo.getProcessInfo");
     const pid = async (b: Browser) =>
       (await version(b)).processInfo.find(({ type }: { type: string }) => type === "browser").id;

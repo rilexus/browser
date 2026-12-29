@@ -60,7 +60,7 @@ await browser.close(); // Disconnects. Chrome stays open.
 
 `openBrowser()` connects to the Chrome that uses `profileDir`, and starts it if needed. Chrome allows remote debugging only for a profile other than your default one, so give each project its own. The profile keeps cookies and logins between runs.
 
-To run without a window, pass `args: ["--headless=new"]`.
+To run without a window, use `openHeadlessBrowser()` with the same options. Give it a separate `profileDir`, because it connects to a Chrome that already runs with the profile, even one with a window.
 
 ## Repair broken lookups with Claude Code
 
