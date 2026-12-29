@@ -58,11 +58,11 @@ A query returns a reference to the element, not a live lookup. The reference sto
 
 ## Move the mouse
 
-`page.moveLikeAPerson(target)` moves the pointer along a slight curve that starts and stops slowly. A longer way takes longer, up to about a second. Use it to open a menu or a tooltip that appears on hover, or before a click:
+`page.moveMouseLikeAPerson(target)` moves the pointer along a slight curve that starts and stops slowly. A longer way takes longer, up to about a second. Use it to open a menu or a tooltip that appears on hover, or before a click:
 
 ```ts
 const button = await page.findByRole("button", { name: "Menu" });
-await page.moveLikeAPerson(button);
+await page.moveMouseLikeAPerson(button);
 await page.click(button);
 ```
 

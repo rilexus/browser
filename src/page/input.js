@@ -45,7 +45,7 @@ async function visibleQuad(page, element) {
  *   `objectId`, or a point in the viewport.
  * @throws If the element isn't displayed or has no visible area.
  */
-export async function moveLikeAPerson(page, target) {
+export async function moveMouseLikeAPerson(page, target) {
   if (typeof target !== "string") return movePointerLikeAPerson(page, target);
 
   try {

@@ -1,6 +1,13 @@
 import { download } from "./download.js";
 import { evaluate, evaluateElement, evaluateOnAll } from "./evaluate.js";
-import { click, moveLikeAPerson, press, scrollIntoView, setInputFiles, type } from "./input.js";
+import {
+  click,
+  moveMouseLikeAPerson,
+  press,
+  scrollIntoView,
+  setInputFiles,
+  type,
+} from "./input.js";
 import { callOn } from "./lookups.js";
 import { isAt, navigate } from "./navigate.js";
 import Queries from "./queries/index.js";
@@ -187,8 +194,8 @@ class Page extends Queries {
    *   a random point near the element's center.
    * @returns {Promise<void>}
    */
-  moveLikeAPerson(target) {
-    return moveLikeAPerson(this, target);
+  moveMouseLikeAPerson(target) {
+    return moveMouseLikeAPerson(this, target);
   }
 
   /**

@@ -92,7 +92,7 @@ describe("queries and input", () => {
   });
 });
 
-describe("moveLikeAPerson", () => {
+describe("moveMouseLikeAPerson", () => {
   interface Move {
     x: number;
     y: number;
@@ -108,11 +108,11 @@ describe("moveLikeAPerson", () => {
   const takeMoves = () => page.evaluate<Move[]>("moves.splice(0)");
 
   it("follows a curve that starts and stops slowly", async () => {
-    await page.moveLikeAPerson({ x: 20, y: 20 });
+    await page.moveMouseLikeAPerson({ x: 20, y: 20 });
     await recordMoves();
     // No overshoot, and a bend of 0.07 to one side.
     const random = vi.spyOn(Math, "random").mockReturnValue(0.5);
-    await page.moveLikeAPerson({ x: 420, y: 320 }).finally(() => random.mockRestore());
+    await page.moveMouseLikeAPerson({ x: 420, y: 320 }).finally(() => random.mockRestore());
 
     const moves = await takeMoves();
     expect(moves.length).toBeGreaterThan(10);
@@ -136,7 +136,7 @@ describe("moveLikeAPerson", () => {
   it("stops on the element without clicking, and goes on from there", async () => {
     await recordMoves();
     const button = await page.findByRole("button", { name: "Öffnen" });
-    await page.moveLikeAPerson(button);
+    await page.moveMouseLikeAPerson(button);
     const end = (await takeMoves()).at(-1) as Move;
     const isInside = await page.evaluateOn(
       button,
@@ -147,14 +147,14 @@ describe("moveLikeAPerson", () => {
     expect(isInside).toBe(true);
     expect(await page.evaluate("presses")).toBe(0);
 
-    await page.moveLikeAPerson({ x: 500, y: 400 });
+    await page.moveMouseLikeAPerson({ x: 500, y: 400 });
     const next = (await takeMoves())[0] as Move;
     expect(Math.hypot(next.x - end.x, next.y - end.y)).toBeLessThan(50);
   });
 
   it("rejects an element that isn't displayed", async () => {
     const hidden = await page.getByTestId("hidden");
-    await expect(page.moveLikeAPerson(hidden)).rejects.toThrow("isn't displayed");
+    await expect(page.moveMouseLikeAPerson(hidden)).rejects.toThrow("isn't displayed");
   });
 });
 
