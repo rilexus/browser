@@ -9,7 +9,7 @@ import { promisify } from "node:util";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import {
-  type Browser,
+  Browser,
   clickAndVerify,
   defineFlow,
   type FailureReport,
@@ -57,7 +57,7 @@ beforeAll(async () => {
 }, 30_000);
 
 afterAll(async () => {
-  await browser?.connection?.send("Browser.close").catch(() => {});
+  await browser?.quit();
   server?.close();
   // Chrome can still write to its profile for a moment after it closes.
   if (dir) await rm(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
@@ -222,6 +222,17 @@ describe("openBrowser", () => {
       (await version(b)).processInfo.find(({ type }: { type: string }) => type === "browser").id;
     expect(await pid(second)).toBe(await pid(browser));
     await second.close();
+  });
+
+  it("quits Chrome", async () => {
+    const profileDir = join(dir, "quit-profile");
+    const other = await openHeadlessBrowser({ profileDir });
+    await other.quit();
+    expect(other.connection).toBeUndefined();
+    await vi.waitFor(
+      () => expect(new Browser({ userDataDir: profileDir }).connect()).rejects.toThrow(),
+      { timeout: 5_000 },
+    );
   });
 });
 

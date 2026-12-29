@@ -62,6 +62,8 @@ await browser.close(); // Disconnects. Chrome stays open.
 
 To run without a window, use `openHeadlessBrowser()` with the same options. Give it a separate `profileDir`, because it connects to a Chrome that already runs with the profile, even one with a window.
 
+`browser.close()` only disconnects, so a headless Chrome keeps running in the background. To quit Chrome with all its tabs, call `browser.quit()` instead.
+
 ## Repair broken lookups with Claude Code
 
 When a site changes its page, a flow can stop finding an element. The `repair-lookup` skill reads the flow's [failure report](src/flow/README.md#failure-reports), checks the live page without clicking anything, and changes the lookup.

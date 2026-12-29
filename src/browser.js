@@ -46,6 +46,18 @@ class Browser {
   }
 
   /**
+   * Quits the browser with all its windows and tabs, including those that were
+   * open before you connected, and disconnects from it.
+   */
+  async quit() {
+    try {
+      await this.connection?.send("Browser.close");
+    } finally {
+      await this.close();
+    }
+  }
+
+  /**
    * Opens a new, empty tab. It doesn't load a page: call `page.navigate()`
    * for that.
    *
