@@ -56,6 +56,20 @@ Each query starts with a prefix that sets how many matches it accepts and whethe
 
 A query returns a reference to the element, not a live lookup. The reference stops working when the page replaces the element. If a page rebuilds its elements often, look an element up again right before you use it.
 
+## Move the mouse
+
+`page.moveLikeAPerson(target)` moves the pointer along a slight curve that starts and stops slowly. A longer way takes longer, up to about a second. Use it to open a menu or a tooltip that appears on hover, or before a click:
+
+```ts
+const button = await page.findByRole("button", { name: "Menu" });
+await page.moveLikeAPerson(button);
+await page.click(button);
+```
+
+The target is an element or a point in the viewport, such as `{ x: 200, y: 100 }`. The pointer stops near the element's center. It starts where the last move, click, or scroll left it.
+
+`page.click()` on its own moves the pointer to the element at once.
+
 ## Scroll
 
 To load more content on a page that adds it as you scroll, call `page.scrollLikeAPerson()`. It scrolls once with the mouse wheel, by a random distance: usually down by most of a screen, and sometimes back up a little. `pauseAfterScroll()` returns a random time to wait before the next scroll, in milliseconds.

@@ -92,6 +92,72 @@ describe("queries and input", () => {
   });
 });
 
+describe("moveLikeAPerson", () => {
+  interface Move {
+    x: number;
+    y: number;
+    time: number;
+  }
+  const recordMoves = () =>
+    page.evaluate(`void (() => {
+      window.moves = [];
+      window.presses = 0;
+      addEventListener("mousemove", (e) => moves.push({ x: e.clientX, y: e.clientY, time: e.timeStamp }));
+      addEventListener("mousedown", () => presses++);
+    })()`);
+  const takeMoves = () => page.evaluate<Move[]>("moves.splice(0)");
+
+  it("follows a curve that starts and stops slowly", async () => {
+    await page.moveLikeAPerson({ x: 20, y: 20 });
+    await recordMoves();
+    // No overshoot, and a bend of 0.07 to one side.
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.5);
+    await page.moveLikeAPerson({ x: 420, y: 320 }).finally(() => random.mockRestore());
+
+    const moves = await takeMoves();
+    expect(moves.length).toBeGreaterThan(10);
+    expect(moves.at(-1)).toMatchObject({ x: 420, y: 320 });
+    // The straight line from start to end is 500 pixels long, at a slope of 3/4.
+    const offLine = moves.map(({ x, y }) => Math.abs((x - 20) * 0.6 - (y - 20) * 0.8));
+    expect(Math.max(...offLine)).toBeGreaterThan(10);
+    expect(Math.max(...offLine)).toBeLessThan(60);
+
+    const [first, last] = [moves[0], moves.at(-1)] as [Move, Move];
+    const isMiddle = ({ time }: Move) => {
+      const progress = (time - first.time) / (last.time - first.time);
+      return progress > 0.25 && progress < 0.75;
+    };
+    const middle = moves.filter(isMiddle);
+    const [from, to] = [middle[0], middle.at(-1)] as [Move, Move];
+    // Half of the time covers most of the way.
+    expect(Math.hypot(to.x - from.x, to.y - from.y)).toBeGreaterThan(300);
+  });
+
+  it("stops on the element without clicking, and goes on from there", async () => {
+    await recordMoves();
+    const button = await page.findByRole("button", { name: "Öffnen" });
+    await page.moveLikeAPerson(button);
+    const end = (await takeMoves()).at(-1) as Move;
+    const isInside = await page.evaluateOn(
+      button,
+      "function (x, y) { return document.elementFromPoint(x, y) === this; }",
+      end.x,
+      end.y,
+    );
+    expect(isInside).toBe(true);
+    expect(await page.evaluate("presses")).toBe(0);
+
+    await page.moveLikeAPerson({ x: 500, y: 400 });
+    const next = (await takeMoves())[0] as Move;
+    expect(Math.hypot(next.x - end.x, next.y - end.y)).toBeLessThan(50);
+  });
+
+  it("rejects an element that isn't displayed", async () => {
+    const hidden = await page.getByTestId("hidden");
+    await expect(page.moveLikeAPerson(hidden)).rejects.toThrow("isn't displayed");
+  });
+});
+
 describe("scrollLikeAPerson", () => {
   it("scrolls down, and sometimes back up", async () => {
     await page.evaluate("void (document.body.style.height = '5000px')");

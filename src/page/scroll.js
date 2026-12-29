@@ -1,19 +1,7 @@
 /** Scrolling a tab the way a person would. */
 
-/**
- * A random number from `min` up to, but not including, `max`.
- *
- * @param {number} min
- * @param {number} max
- */
-function random(min, max) {
-  return min + Math.random() * (max - min);
-}
-
-/** @param {number} probability From 0 to 1. */
-function chance(probability) {
-  return Math.random() < probability;
-}
+import { moveTo, rememberPosition } from "./mouse.js";
+import { chance, random } from "./random.js";
 
 /**
  * Scrolls the page once with the mouse wheel, varied the way a person scrolls:
@@ -38,7 +26,7 @@ export async function scrollLikeAPerson(page) {
   // Somewhere in the middle of the page, away from the edges.
   let x = random(0.3, 0.7) * width;
   let y = random(0.35, 0.65) * height;
-  await page.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+  await moveTo(page, { x, y });
 
   const steps = Math.floor(random(3, 10));
   for (let step = 0; step < steps; step++) {
@@ -51,6 +39,7 @@ export async function scrollLikeAPerson(page) {
       deltaX: 0,
       deltaY: (distance / steps) * random(0.7, 1.3),
     });
+    rememberPosition(page, { x, y });
     await new Promise((resolve) => setTimeout(resolve, random(16, 70)));
   }
 }

@@ -1,6 +1,8 @@
 /** Acting on a tab the way a person would: clicking, typing, and choosing files. */
 
 import { keyFor, NAMED_KEYS } from "./keys.js";
+import { movePointerLikeAPerson, moveTo } from "./mouse.js";
+import { random } from "./random.js";
 
 /**
  * Returns the area of a quad given as `[x1, y1, x2, y2, x3, y3, x4, y4]`.
@@ -15,6 +17,56 @@ function quadArea(quad) {
     area += quad[i] * quad[j + 1] - quad[j] * quad[i + 1];
   }
   return Math.abs(area / 2);
+}
+
+/**
+ * Returns the corners of the element's first visible part, or undefined.
+ *
+ * @param {import("./Page.js").default} page
+ * @param {string} element The element's `objectId`.
+ * @returns {Promise<number[] | undefined>}
+ */
+async function visibleQuad(page, element) {
+  // Quads follow CSS transforms. An inline element that wraps has one per
+  // line; take the first.
+  const { quads } = await page.send("DOM.getContentQuads", {
+    objectId: element,
+  });
+  return quads.find((/** @type {number[]} */ points) => quadArea(points) > 1);
+}
+
+/**
+ * Moves the pointer to an element or a point the way a person would. It
+ * scrolls an element into view first, and stops at a random point near its
+ * center.
+ *
+ * @param {import("./Page.js").default} page
+ * @param {string | import("./mouse.js").Point} target The element's
+ *   `objectId`, or a point in the viewport.
+ * @throws If the element isn't displayed or has no visible area.
+ */
+export async function moveLikeAPerson(page, target) {
+  if (typeof target !== "string") return movePointerLikeAPerson(page, target);
+
+  try {
+    await scrollIntoView(page, target);
+  } catch (error) {
+    throw new Error("Can't move the mouse to an element that isn't displayed.", {
+      cause: error,
+    });
+  }
+  const quad = await visibleQuad(page, target);
+  if (!quad) throw new Error("Can't move the mouse to an element with no visible area.");
+  const [x1, y1, x2, y2, x3, y3, x4, y4] = quad;
+  // How far to go along the element's width and height.
+  const u = random(0.3, 0.7);
+  const v = random(0.3, 0.7);
+  /** @type {(a: number, b: number, c: number, d: number) => number} */
+  const inside = (a, b, c, d) => (1 - v) * ((1 - u) * a + u * b) + v * ((1 - u) * d + u * c);
+  await movePointerLikeAPerson(page, {
+    x: inside(x1, x2, x3, x4),
+    y: inside(y1, y2, y3, y4),
+  });
 }
 
 /**
@@ -36,12 +88,7 @@ export async function click(page, element) {
     });
   }
 
-  // Quads follow CSS transforms. An inline element that wraps has one per
-  // line; click the first.
-  const { quads } = await page.send("DOM.getContentQuads", {
-    objectId: element,
-  });
-  const quad = quads.find((points) => quadArea(points) > 1);
+  const quad = await visibleQuad(page, element);
   if (!quad) throw new Error("Can't click an element with no visible area.");
 
   const x = (quad[0] + quad[2] + quad[4] + quad[6]) / 4;
@@ -73,12 +120,7 @@ export async function click(page, element) {
     throw new Error(`Can't click the element because another element covers it: ${result.value}`);
   }
 
-  await page.send("Input.dispatchMouseEvent", {
-    type: "mouseMoved",
-    x,
-    y,
-    buttons: 0,
-  });
+  await moveTo(page, { x, y });
   // `buttons` says which buttons are down after the event, as a real mouse
   // reports it. Without it, the press reports no button held, and controls
   // that open on pointer events, such as some menus, ignore it.
@@ -103,7 +145,7 @@ function holdLikeAPerson() {
 
 /** Waits a random time between `min` and `max` milliseconds. */
 function pause(min, max) {
-  return new Promise((resolve) => setTimeout(resolve, min + Math.random() * (max - min)));
+  return new Promise((resolve) => setTimeout(resolve, random(min, max)));
 }
 
 /**

@@ -1,6 +1,6 @@
 import { download } from "./download.js";
 import { evaluate, evaluateElement, evaluateOnAll } from "./evaluate.js";
-import { click, press, scrollIntoView, setInputFiles, type } from "./input.js";
+import { click, moveLikeAPerson, press, scrollIntoView, setInputFiles, type } from "./input.js";
 import { callOn } from "./lookups.js";
 import { isAt, navigate } from "./navigate.js";
 import Queries from "./queries/index.js";
@@ -13,8 +13,8 @@ import { waitFor } from "./waitFor.js";
  * runs in that tab. It finds elements with the query methods of `Queries`,
  * such as `findByRole` and `within`. Its other methods call the functions in
  * this folder, one file for each concern: `read.js`, `evaluate.js`,
- * `navigate.js`, `lookups.js`, `waitFor.js`, `input.js`, `scroll.js`, and
- * `download.js`.
+ * `navigate.js`, `lookups.js`, `waitFor.js`, `input.js`, `mouse.js`,
+ * `scroll.js`, and `download.js`.
  */
 class Page extends Queries {
   /**
@@ -175,6 +175,20 @@ class Page extends Queries {
    */
   click(element) {
     return click(this, element);
+  }
+
+  /**
+   * Moves the mouse pointer the way a person would: along a slight curve, from
+   * where it was, starting and stopping slowly. It doesn't click. See
+   * `mouse.js`.
+   *
+   * @param {string | import("./mouse.js").Point} target The `objectId` of an
+   *   element, from a query, or a point in the viewport. The pointer stops at
+   *   a random point near the element's center.
+   * @returns {Promise<void>}
+   */
+  moveLikeAPerson(target) {
+    return moveLikeAPerson(this, target);
   }
 
   /**

@@ -36,4 +36,5 @@ export { collectMisses, type LocatorMiss } from "./locate/misses.js";
 export type { DownloadOptions } from "./page/download.js";
 export { describeQuery, ElementNotFoundError } from "./page/errors.js";
 export { default as Page } from "./page/index.js";
+export type { Point } from "./page/mouse.js";
 export { pauseAfterScroll } from "./page/scroll.js";
