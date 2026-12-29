@@ -1,6 +1,6 @@
 {
   "name": "@rilexus/browser",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Controls Chrome over the DevTools Protocol, with Testing Library style queries, flows, and locators",
   "license": "MIT",
   "repository": {
