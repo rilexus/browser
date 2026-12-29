@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="de">
+  <head><meta charset="utf-8" /><title>Fixture</title></head>
+  <body>
+    <form role="search">
+      <label>Name <input name="name" /></label>
+      <input placeholder="Ort" />
+      <label>Gruppe A <input type="checkbox" /></label>
+      <button type="button" id="open">Öffnen</button>
+      <button type="button">Doppelt</button>
+      <button type="button">Doppelt</button>
+      <input type="hidden" data-testid="hidden" value="42" />
+    </form>
+    <p>Nur Text</p>
+    <script>
+      document.querySelector("#open").addEventListener("click", () => {
+        setTimeout(() => {
+          const dialog = document.createElement("div");
+          dialog.setAttribute("role", "dialog");
+          dialog.setAttribute("aria-label", "Neu");
+          dialog.innerHTML = "<button>Schließen</button>";
+          document.body.append(dialog);
+        }, 200);
+      });
+    </script>
+  </body>
+</html>
