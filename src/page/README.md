@@ -71,6 +71,24 @@ await sleep(pauseAfterScroll());
 
 To bring one element into view, use `page.scrollIntoView(element)`.
 
+## Download a file
+
+`page.download()` runs an action that starts a download, such as a click, and waits until the file is complete:
+
+```ts
+const button = await page.findByRole("button", { name: "Download" });
+const path = await page.download("downloads", () => page.click(button));
+```
+
+It returns the file's absolute path. The file keeps the name that the site gives it, and replaces a file with the same name in the folder.
+
+| Option    | Description                                                                                                      |
+| --------- | ---------------------------------------------------------------------------------------------------------------- |
+| `timeout` | Milliseconds until the file must be complete. The default is 60,000.                                             |
+| `check`   | A function that runs repeatedly while you wait. Throw an error in it to give up early, such as on an error page. |
+
+Chrome has one download folder for all tabs of a profile, so download one file at a time.
+
 ## Add a query
 
 See the comment in [`queries/index.js`](queries/index.js).

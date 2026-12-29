@@ -33,6 +33,7 @@ export {
   locateAll,
 } from "./locate/locate.js";
 export { collectMisses, type LocatorMiss } from "./locate/misses.js";
+export type { DownloadOptions } from "./page/download.js";
 export { describeQuery, ElementNotFoundError } from "./page/errors.js";
 export { default as Page } from "./page/index.js";
 export { pauseAfterScroll } from "./page/scroll.js";

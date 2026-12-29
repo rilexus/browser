@@ -112,6 +112,37 @@ describe("scrollLikeAPerson", () => {
   });
 });
 
+describe("download", () => {
+  it("saves the file under the site's name, and replaces an older one", async () => {
+    const button = await page.findByRole("button", { name: "Herunterladen" });
+    const folder = join(dir, "new", "folder");
+    for (let run = 0; run < 2; run++) {
+      const path = await page.download(folder, () => page.click(button));
+      expect(path).toBe(join(folder, "Datei.XML"));
+      expect(await readFile(path, "utf8")).toBe("<a>ü</a>");
+    }
+    expect(await readdir(folder)).toEqual(["Datei.XML"]);
+  });
+
+  it("fails when no download starts, and leaves nothing behind", async () => {
+    const folder = join(dir, "empty");
+    await expect(page.download(folder, async () => {}, { timeout: 200 })).rejects.toThrow(
+      "The download didn't start within 0.2 s.",
+    );
+    expect(await readdir(folder)).toEqual([]);
+  });
+
+  it("gives up when the check fails", async () => {
+    const check = () => Promise.reject(new Error("The site is down."));
+    await expect(page.download(dir, async () => {}, { check })).rejects.toThrow("site is down");
+  });
+
+  it("passes on the error when the action fails", async () => {
+    const start = () => Promise.reject(new Error("No click."));
+    await expect(page.download(dir, start)).rejects.toThrow("No click.");
+  });
+});
+
 describe("openBrowser", () => {
   it("connects again to the Chrome that's already running", async () => {
     const second = await openBrowser({ profileDir: join(dir, "profile"), ...headless });

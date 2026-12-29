@@ -1,3 +1,4 @@
+import { download } from "./download.js";
 import { evaluate, evaluateElement, evaluateOnAll } from "./evaluate.js";
 import { click, press, scrollIntoView, setInputFiles, type } from "./input.js";
 import { callOn } from "./lookups.js";
@@ -12,7 +13,8 @@ import { waitFor } from "./waitFor.js";
  * runs in that tab. It finds elements with the query methods of `Queries`,
  * such as `findByRole` and `within`. Its other methods call the functions in
  * this folder, one file for each concern: `read.js`, `evaluate.js`,
- * `navigate.js`, `lookups.js`, `waitFor.js`, `input.js`, and `scroll.js`.
+ * `navigate.js`, `lookups.js`, `waitFor.js`, `input.js`, `scroll.js`, and
+ * `download.js`.
  */
 class Page extends Queries {
   /**
@@ -237,6 +239,23 @@ class Page extends Queries {
    */
   setInputFiles(element, paths) {
     return setInputFiles(this, element, paths);
+  }
+
+  /**
+   * Runs `start`, such as a click on a download button, waits until the file
+   * that it downloads is complete, and returns the file's path. Download one
+   * file at a time, also across tabs. See `download.js`.
+   *
+   * @param {string} directory The folder to save the file in, created if
+   *   needed. A file with the same name is replaced.
+   * @param {() => Promise<void>} start
+   * @param {import("./download.js").DownloadOptions} [options] `timeout` is
+   *   60 seconds by default. `check` runs repeatedly, and can throw to give up
+   *   early.
+   * @returns {Promise<string>} The file's absolute path.
+   */
+  download(directory, start, options) {
+    return download(this, directory, start, options);
   }
 
   /**
