@@ -58,6 +58,26 @@ A flow that you call inside another flow shares the outer flow's options, unless
 
 To wait for something that isn't a single query, use `waitForValue(lookup, timeout, what, sleep)`. It calls `lookup` every 250 ms until it returns something other than null.
 
+## Give flows to a model
+
+`toTools()` turns flows into tools for the [AI SDK](https://ai-sdk.dev). Each tool has its flow's name, description, and input schema:
+
+```ts
+import { toTools } from "@rilexus/browser";
+import { generateText, stepCountIs } from "ai";
+
+const { text } = await generateText({
+  model,
+  prompt: "Find pages about TypeScript.",
+  tools: toTools(page, [search]),
+  stopWhen: stepCountIs(5),
+});
+```
+
+If the tab can close between calls, pass a function that returns a working page instead of `page`. When the request is aborted, the running flow stops too.
+
+To follow the calls, pass `onReport(toolCallId, data)` or `onCommit(toolCallId)` in the third argument. They work like the [flow options](#define-and-run-a-flow) with the same names, and also get the ID of the tool call.
+
 ## Errors
 
 A flow throws a `FlowError` if its input or output doesn't match the schema, a step fails, or its signal aborts. The message starts with the flows and steps that were running, such as `search > read the results: …`. `path` holds them as a list, and `cause` holds the original error.

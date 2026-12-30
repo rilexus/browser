@@ -21,6 +21,7 @@ export {
   onFlowFailure,
   snapshotOf,
 } from "./flow/snapshot.js";
+export { type FlowTool, type ToToolsOptions, toTools } from "./flow/toTools.js";
 export { waitForValue } from "./flow/waitForValue.js";
 export { type LaunchOptions, openBrowser, openHeadlessBrowser } from "./launcher.js";
 export { clickAndVerify, VerifyError } from "./locate/click.js";
