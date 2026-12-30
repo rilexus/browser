@@ -48,21 +48,29 @@ import { join } from "node:path";
 import { openBrowser } from "@rilexus/browser";
 
 const browser = await openBrowser({ profileDir: join(homedir(), ".my-project", "chrome-profile") });
-const page = await browser.newTab();
+const page = await browser.openTab();
 
 await page.navigate("https://www.example.com");
 const link = await page.findByRole("link");
 await page.click(link);
 
-await page.close();
-await browser.close(); // Disconnects. Chrome stays open.
+await browser.finish(); // Closes the tab, and quits Chrome if nothing else is open in it.
 ```
 
 `openBrowser()` connects to the Chrome that uses `profileDir`, and starts it if needed. Chrome allows remote debugging only for a profile other than your default one, so give each project its own. The profile keeps cookies and logins between runs.
 
 To run without a window, use `openHeadlessBrowser()` with the same options. Give it a separate `profileDir`, because it connects to a Chrome that already runs with the profile, even one with a window.
 
-`browser.close()` only disconnects, so a headless Chrome keeps running in the background. To quit Chrome with all its tabs, call `browser.quit()` instead.
+To open a tab, choose one of these methods:
+
+- **`browser.openTab()`** uses the empty tab that Chrome shows when it starts. If there is none, it opens a new tab.
+- **`browser.newTab()`** always opens a new tab. Use it if several programs share a profile at the same time.
+
+To end your work with the browser, choose one of these methods:
+
+- **`browser.finish()`** closes the tabs that you opened, and quits Chrome unless another page is open in it.
+- **`browser.close()`** only disconnects. Chrome and your tabs stay open, even in a headless Chrome. Close single tabs with `page.close()`.
+- **`browser.quit()`** quits Chrome with all its tabs, including those that you didn't open.
 
 ## Repair broken lookups with Claude Code
 

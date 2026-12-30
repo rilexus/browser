@@ -236,6 +236,73 @@ describe("openBrowser", () => {
   });
 });
 
+describe("openTab and finish", () => {
+  const start = (name: string) => openHeadlessBrowser({ profileDir: join(dir, name) });
+  const tabs = async (b: Browser): Promise<{ targetId: string; url: string }[]> =>
+    (await b.connection?.send("Target.getTargets"))?.targetInfos.filter(
+      ({ type }: { type: string }) => type === "page",
+    );
+  const hasQuit = (name: string) =>
+    vi.waitFor(
+      () => expect(new Browser({ userDataDir: join(dir, name) }).connect()).rejects.toThrow(),
+      { timeout: 5_000 },
+    );
+
+  it("uses the tab that Chrome starts with, and quits", async () => {
+    const other = await start("first-tab");
+    const tab = await other.openTab();
+    expect(await tabs(other)).toHaveLength(1);
+    await tab.navigate(`${origin}/form`);
+    expect(await tab.findByRole("search")).toBeTruthy();
+
+    // The first tab is taken now.
+    const second = await other.openTab();
+    expect(second.targetId).not.toBe(tab.targetId);
+    expect(await tabs(other)).toHaveLength(2);
+
+    await other.finish();
+    expect(other.connection).toBeUndefined();
+    await hasQuit("first-tab");
+  });
+
+  it("keeps Chrome open while it shows another page", async () => {
+    const person = await start("other-page");
+    const theirs = await person.openTab();
+    await theirs.navigate(`${origin}/form`);
+    await theirs.findByRole("search");
+
+    const program = await start("other-page");
+    const tab = await program.openTab();
+    expect(tab.targetId).not.toBe(theirs.targetId);
+    await program.finish();
+    await vi.waitFor(async () =>
+      expect((await tabs(person)).map(({ targetId }) => targetId)).toEqual([theirs.targetId]),
+    );
+
+    await person.finish();
+    await hasQuit("other-page");
+  });
+
+  it("can start again right after it finishes", async () => {
+    for (let run = 0; run < 3; run++) {
+      const other = await start("again");
+      await other.openTab();
+      expect(await tabs(other)).toHaveLength(1);
+      await other.finish();
+    }
+  });
+
+  it("finishes without an error when Chrome has quit already", async () => {
+    const other = await start("gone");
+    await other.openTab();
+    const person = await start("gone");
+    await person.quit();
+    await other.finish();
+    expect(other.connection).toBeUndefined();
+    await other.finish();
+  });
+});
+
 describe("locators", () => {
   it("clicks and waits for the result", async () => {
     const button = await locate(page, openDialog);
